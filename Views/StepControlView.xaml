@@ -1,0 +1,545 @@
+<UserControl x:Class="Labmaster.Views.StepControlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Labmaster.Views"
+             xmlns:vm="clr-namespace:Labmaster.ViewModels">
+    
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+        
+        <local:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <local:ProgramStateToVisibilityConverter x:Key="ProgramStateToVisibilityConverter"/>
+        <local:HeatingStatusToTextConverter x:Key="HeatingStatusToTextConverter"/>
+        
+        <SolidColorBrush x:Key="BgCardBrush" Color="#1a2d42"/>
+        <SolidColorBrush x:Key="BgInputBrush" Color="#0d1820"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#00b4d8"/>
+        <SolidColorBrush x:Key="GreenBrush" Color="#2ecc71"/>
+        <SolidColorBrush x:Key="TextDimBrush" Color="#6b8299"/>
+        <SolidColorBrush x:Key="TextBrightBrush" Color="#d4dde8"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#243447"/>
+        
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#1a2d42"/>
+            <Setter Property="BorderBrush" Value="#243447"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        
+        <Style x:Key="GhostButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#d4dde8"/>
+            <Setter Property="BorderBrush" Value="#2d4a63"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#00b4d8"/>
+                                <Setter Property="Foreground" Value="#00b4d8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="AccentButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#00b4d8"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="#00b4d8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#0096c7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#0d1820"/>
+            <Setter Property="Foreground" Value="#d4dde8"/>
+            <Setter Property="BorderBrush" Value="#243447"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CaretBrush" Value="#00b4d8"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+    
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16">
+            
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="📶 多段程序模式 (Step Control)" 
+                                   FontSize="16" FontWeight="SemiBold" 
+                                   Foreground="#f0f4f8"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="📂 加载模板" Style="{StaticResource GhostButtonStyle}" 
+                                    Margin="0,0,8,0"/>
+                            <Button Content="💾 保存" Style="{StaticResource GhostButtonStyle}" 
+                                    Margin="0,0,8,0"/>
+                            <Button Content="📋 另存为模板" Style="{StaticResource GhostButtonStyle}"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="按预定义的温度阶梯逐步执行。每段可设定目标温度和保持时间，到达后自动进入下一段。设备最多支持16个步骤、99次循环。适用于热休克、梯度升温等实验。" 
+                               FontSize="11" Foreground="#6b8299" TextWrapping="Wrap" 
+                               LineHeight="18"/>
+                </StackPanel>
+            </Border>
+            
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+                
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="程序编辑" FontSize="14" FontWeight="SemiBold" 
+                                           Foreground="#f0f4f8"/>
+                                <TextBlock Grid.Column="1" 
+                                           Text="{Binding EstimatedDuration}"
+                                           FontSize="11" Foreground="#6b8299" 
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="46"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="#" Foreground="#6b8299" FontSize="11" HorizontalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="目标温度 (°C)" Foreground="#6b8299" FontSize="11" HorizontalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="速率 (°C/min)" Foreground="#6b8299" FontSize="11" HorizontalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="保持时间 (min)" Foreground="#6b8299" FontSize="11" HorizontalAlignment="Center"/>
+                                <TextBlock Grid.Column="4" Text="操作" Foreground="#6b8299" FontSize="11" HorizontalAlignment="Center"/>
+                            </Grid>
+                            
+                            <ItemsControl ItemsSource="{Binding Steps}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="RowBorder" Margin="0,0,0,4" 
+                                                Background="#0d1820" 
+                                                BorderBrush="#243447" 
+                                                BorderThickness="1" CornerRadius="4"
+                                                Padding="8,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="36"/>
+                                                    <ColumnDefinition Width="72"/>
+                                                    <ColumnDefinition Width="72"/>
+                                                    <ColumnDefinition Width="72"/>
+                                                    <ColumnDefinition Width="46"/>
+                                                </Grid.ColumnDefinitions>
+                                                
+                                                <TextBlock Grid.Column="0" 
+                                                           Text="{Binding StepNumber}"
+                                                           FontWeight="Bold" 
+                                                           Foreground="#d4dde8"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                                
+                                                <TextBox Grid.Column="1" 
+                                                         Text="{Binding TargetTemperature, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputStyle}"
+                                                         Margin="4,0"
+                                                         IsReadOnly="{Binding DataContext.CanEditSteps, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolConverter}}"/>
+                                                
+                                                <TextBox Grid.Column="2" 
+                                                         Text="0"
+                                                         Style="{StaticResource InputStyle}"
+                                                         Margin="4,0"
+                                                         IsReadOnly="True"/>
+                                                
+                                                <TextBox Grid.Column="3" 
+                                                         Text="{Binding HoldTime, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputStyle}"
+                                                         Margin="4,0"
+                                                         IsReadOnly="{Binding DataContext.CanEditSteps, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolConverter}}"/>
+                                                
+                                                <Button Grid.Column="4" 
+                                                        Content="✕" 
+                                                        Foreground="#e74c3c"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        FontSize="14"
+                                                        Cursor="Hand"
+                                                        HorizontalAlignment="Center"
+                                                        Command="{Binding DataContext.RemoveStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding DataContext.CanEditSteps, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrentStep}" Value="True">
+                                                <Setter TargetName="RowBorder" Property="BorderBrush" Value="#00b4d8"/>
+                                                <Setter TargetName="RowBorder" Property="BorderThickness" Value="3,1,1,1"/>
+                                                <Setter TargetName="RowBorder" Property="Background" Value="#0d00b4d8"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="+ 添加步骤" 
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Command="{Binding AddStepCommand}"
+                                        Margin="0,0,8,0"/>
+                                <Button Content="🔄 循环设置" 
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Margin="0,0,8,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="程序预览曲线" FontSize="14" FontWeight="SemiBold" 
+                                       Foreground="#f0f4f8" Margin="0,0,0,12"/>
+                            <Border Background="#0d1820" Height="160" CornerRadius="4">
+                                <TextBlock Text="[曲线预览区域]" 
+                                           Foreground="#6b8299" 
+                                           HorizontalAlignment="Center" 
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="运行状态" FontSize="14" FontWeight="SemiBold" 
+                                       Foreground="#f0f4f8" Margin="0,0,0,12"/>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="当前段:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" Foreground="#00b4d8" FontWeight="Bold" FontSize="12">
+                                    <Run Text="{Binding CurrentStepIndex, Converter={x:Null}}"/>
+                                </TextBlock>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="当前温度:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" Foreground="#d4dde8" FontSize="12">
+                                    <Run Text="{Binding CurrentPV, StringFormat=F1}"/> °C
+                                </TextBlock>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="加热状态:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" FontSize="12"
+                                           Text="{Binding HeatingStatus, Converter={StaticResource HeatingStatusToTextConverter}}"/>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="段内剩余:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" Foreground="#d4dde8" FontSize="12"
+                                           Text="{Binding RemainingTimeDisplay}"/>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="总进度:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" Foreground="#d4dde8" FontSize="12">
+                                    <Run Text="{Binding ProgressPercent, StringFormat=F1}"/>%
+                                </TextBlock>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="已运行:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" Foreground="#d4dde8" FontSize="12"
+                                           Text="{Binding RunElapsedTime}"/>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="预计完成:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" Foreground="#d4dde8" FontSize="12"
+                                           Text="{Binding EstimatedEndTime}"/>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="关联实验:" Foreground="#6b8299" FontSize="12"/>
+                                <TextBlock Grid.Column="1" Foreground="#00b4d8" FontWeight="Bold" FontSize="12"
+                                           Text="{Binding AssociatedExperiment}"/>
+                            </Grid>
+                            
+                            <Border Background="#0d1820" CornerRadius="10" Height="20" Margin="0,0,0,12">
+                                <Grid>
+                                    <Border Background="#00b4d8" CornerRadius="10" 
+                                            HorizontalAlignment="Left"
+                                            Width="{Binding ProgressPercent, Converter={x:Null}}"/>
+                                    <TextBlock HorizontalAlignment="Center" 
+                                               VerticalAlignment="Center"
+                                               Foreground="White" FontSize="11">
+                                        <Run Text="{Binding ProgressPercent, StringFormat=F0}"/>%
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                            
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="50"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="RunButton" Width="50" Height="50" 
+                                        BorderThickness="2" Cursor="Hand"
+                                        Click="RunButton_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                                                BorderBrush="#2ecc71" BorderThickness="2" CornerRadius="25">
+                                                            <TextBlock x:Name="icon" Text="▶" Foreground="#2ecc71" 
+                                                                       FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding ProgramState}" Value="Running">
+                                                                <Setter TargetName="border" Property="BorderBrush" Value="#e74c3c"/>
+                                                                <Setter TargetName="icon" Property="Text" Value="■"/>
+                                                                <Setter TargetName="icon" Property="Foreground" Value="#e74c3c"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ProgramState}" Value="Paused">
+                                                                <Setter TargetName="border" Property="BorderBrush" Value="#e74c3c"/>
+                                                                <Setter TargetName="icon" Property="Text" Value="■"/>
+                                                                <Setter TargetName="icon" Property="Foreground" Value="#e74c3c"/>
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding RunStatusText}" 
+                                               FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{Binding RunStatusColor}"/>
+                                    <TextBlock Text="{Binding CurrentStepDescription}" 
+                                               FontSize="11" Foreground="#6b8299"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Content="⏸ 暂停" 
+                                        Margin="0,0,4,0"
+                                        Click="PauseButton_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource GhostButtonStyle}">
+                                            <Setter Property="IsEnabled" Value="True"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Running">
+                                                    <Setter Property="Content" Value="⏸ 暂停"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Paused">
+                                                    <Setter Property="Content" Value="▶ 恢复"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Editing">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Downloaded">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Completed">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Downloading">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Grid.Column="1" Content="⏭ 跳步" 
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Margin="4,0"
+                                        Command="{Binding JumpStepCommand}"/>
+                                <Button Grid.Column="2" Content="⏹ 终止" 
+                                        Margin="4,0,0,0"
+                                        Command="{Binding StopCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource GhostButtonStyle}">
+                                            <Setter Property="BorderBrush" Value="#e74c3c"/>
+                                            <Setter Property="Foreground" Value="#e74c3c"/>
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Running">
+                                                    <Setter Property="IsEnabled" Value="True"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ProgramState}" Value="Paused">
+                                                    <Setter Property="IsEnabled" Value="True"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </Grid>
+                            
+                            <Button Content="📥 下载程序到设备" 
+                                    Command="{Binding DownloadToDeviceCommand}"
+                                    HorizontalAlignment="Stretch">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ProgramState}" Value="Running">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ProgramState}" Value="Paused">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ProgramState}" Value="Downloading">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            
+                            <StackPanel Margin="0,8,0,0" Visibility="{Binding ProgramState, Converter={StaticResource ProgramStateToVisibilityConverter}, ConverterParameter=Downloading}">
+                                <ProgressBar Value="{Binding DownloadProgress}" Maximum="100" Height="4" Foreground="#00b4d8" Background="#243447"/>
+                                <TextBlock Text="{Binding DownloadProgressText}" FontSize="10" Foreground="#6b8299" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            
+                            <TextBlock Margin="0,8,0,0" FontSize="11">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#6b8299"/>
+                                        <Setter Property="Text" Value="未下载"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ProgramState}" Value="Downloaded">
+                                                <Setter Property="Foreground" Value="#2ecc71"/>
+                                                <Setter Property="Text" Value="✓ 已下载"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ProgramState}" Value="Running">
+                                                <Setter Property="Foreground" Value="#2ecc71"/>
+                                                <Setter Property="Text" Value="✓ 已下载"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ProgramState}" Value="Paused">
+                                                <Setter Property="Foreground" Value="#2ecc71"/>
+                                                <Setter Property="Text" Value="✓ 已下载"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ProgramState}" Value="Completed">
+                                                <Setter Property="Foreground" Value="#2ecc71"/>
+                                                <Setter Property="Text" Value="✓ 已下载"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

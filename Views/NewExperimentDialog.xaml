@@ -1,0 +1,282 @@
+<Window x:Class="Labmaster.Views.NewExperimentDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Labmaster.ViewModels"
+        Title="新建实验"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <Color x:Key="BgCardColor">#1a2d42</Color>
+        <Color x:Key="BgInputColor">#0d1820</Color>
+        <Color x:Key="AccentColorValue">#00b4d8</Color>
+        <Color x:Key="GreenColorValue">#2ecc71</Color>
+        <Color x:Key="RedColorValue">#e74c3c</Color>
+        <Color x:Key="TextDimColor">#6b8299</Color>
+        <Color x:Key="TextBrightColor">#d4dde8</Color>
+        <Color x:Key="BorderColorValue">#243447</Color>
+        <Color x:Key="BorderLightValue">#2d4a63</Color>
+
+        <SolidColorBrush x:Key="BgCardBrush" Color="{StaticResource BgCardColor}"/>
+        <SolidColorBrush x:Key="BgInputBrush" Color="{StaticResource BgInputColor}"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColorValue}"/>
+        <SolidColorBrush x:Key="GreenBrush" Color="{StaticResource GreenColorValue}"/>
+        <SolidColorBrush x:Key="RedBrush" Color="{StaticResource RedColorValue}"/>
+        <SolidColorBrush x:Key="TextDimBrush" Color="{StaticResource TextDimColor}"/>
+        <SolidColorBrush x:Key="TextBrightBrush" Color="{StaticResource TextBrightColor}"/>
+        <SolidColorBrush x:Key="BorderBrushValue" Color="{StaticResource BorderColorValue}"/>
+        <SolidColorBrush x:Key="BorderLightBrush" Color="{StaticResource BorderLightValue}"/>
+
+        <Style x:Key="BtnBase" TargetType="Button">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+
+        <Style x:Key="AccentBtn" TargetType="Button" BasedOn="{StaticResource BtnBase}">
+            <Setter Property="Background" Value="#00b4d8"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="#00b4d8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#0096c7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GreenBtn" TargetType="Button" BasedOn="{StaticResource BtnBase}">
+            <Setter Property="Background" Value="#2ecc71"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="#2ecc71"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#27ae60"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GhostBtn" TargetType="Button" BasedOn="{StaticResource BtnBase}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#d4dde8"/>
+            <Setter Property="BorderBrush" Value="#2d4a63"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#00b4d8"/>
+                                <Setter Property="Foreground" Value="#00b4d8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#0d1820"/>
+            <Setter Property="Foreground" Value="#d4dde8"/>
+            <Setter Property="BorderBrush" Value="#243447"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="7,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CaretBrush" Value="#00b4d8"/>
+        </Style>
+
+        <Style x:Key="ComboStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0d1820"/>
+            <Setter Property="Foreground" Value="#d4dde8"/>
+            <Setter Property="BorderBrush" Value="#243447"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="7,6"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#6b8299"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="#1a2d42" 
+            BorderBrush="#243447" 
+            BorderThickness="1" 
+            CornerRadius="10" 
+            Padding="24"
+            Width="530">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.5" Color="Black"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <TextBlock Text="🧪 新建实验" 
+                       FontSize="16" FontWeight="SemiBold" 
+                       Foreground="#f0f4f8" Margin="0,0,0,18"
+                       MouseLeftButtonDown="OnTitleMouseDown"
+                       Cursor="Hand"/>
+
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Style="{StaticResource LabelStyle}">
+                    实验名称 <Run Foreground="#e74c3c">*</Run>
+                </TextBlock>
+                <TextBox Style="{StaticResource InputStyle}" 
+                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Style="{StaticResource LabelStyle}">
+                        操作人员 <Run Foreground="#e74c3c">*</Run>
+                    </TextBlock>
+                    <ComboBox Style="{StaticResource ComboStyle}" 
+                              ItemsSource="{Binding Operators}" 
+                              SelectedItem="{Binding SelectedOperator}" 
+                              IsEditable="True"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource LabelStyle}" Text="样品编号"/>
+                    <TextBox Style="{StaticResource InputStyle}" 
+                             Text="{Binding SampleId, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Style="{StaticResource LabelStyle}" Text="样品信息"/>
+                <TextBox Style="{StaticResource InputStyle}" 
+                         Text="{Binding SampleInfo, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Style="{StaticResource LabelStyle}">
+                    控温模式 <Run Foreground="#e74c3c">*</Run>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="rbManual" GroupName="ControlMode" 
+                                 Content="🎯 单点设定" Margin="0,0,8,0" 
+                                 Foreground="#d4dde8" FontSize="12" 
+                                 Checked="OnModeChanged"/>
+                    <RadioButton x:Name="rbStep" GroupName="ControlMode" 
+                                 Content="📶 多段程序" Margin="0,0,8,0" 
+                                 Foreground="#d4dde8" FontSize="12" 
+                                 IsChecked="True" 
+                                 Checked="OnModeChanged"/>
+                    <RadioButton x:Name="rbRamp" GroupName="ControlMode" 
+                                 Content="📈 曲线模式" 
+                                 Foreground="#d4dde8" FontSize="12" 
+                                 Checked="OnModeChanged"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Style="{StaticResource LabelStyle}" 
+                           Text="标签（逗号分隔，方便搜索）"/>
+                <TextBox Style="{StaticResource InputStyle}" 
+                         Text="{Binding Tags, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Style="{StaticResource LabelStyle}" 
+                           Text="实验备注（可稍后补充）"/>
+                <TextBox Style="{StaticResource InputStyle}" 
+                         Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" 
+                         AcceptsReturn="True" TextWrapping="Wrap" 
+                         MinHeight="60" VerticalScrollBarVisibility="Auto"/>
+            </StackPanel>
+
+            <Border Background="#0D00b4d8" BorderBrush="#2600b4d8" 
+                    BorderThickness="1" CornerRadius="6" 
+                    Padding="10,12" Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock Text="💡 提示" FontSize="11" 
+                               Foreground="#00b4d8" FontWeight="SemiBold" 
+                               Margin="0,0,0,4"/>
+                    <TextBlock FontSize="11" Foreground="#6b8299" 
+                               TextWrapping="Wrap" LineHeight="18">
+                        创建实验后，将自动跳转到对应控温模式页面。
+                        设定温度参数并启动后，数据将自动关联到此实验。
+                        实验结束后可在"实验管理"中查看完整记录并补充备注。
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="#243447" BorderThickness="0,1,0,0" 
+                    Margin="0,12,0,0" Padding="0,14,0,0">
+                <StackPanel Orientation="Horizontal" 
+                            HorizontalAlignment="Right">
+                    <Button Content="取消" 
+                            Style="{StaticResource GhostBtn}" 
+                            Click="OnCancelClick"
+                            Width="80"/>
+                    <Button Content="创建实验" 
+                            Style="{StaticResource AccentBtn}" 
+                            Click="OnCreateClick"
+                            IsEnabled="{Binding IsValid}" 
+                            Width="100"/>
+                    <Button Content="创建并跳转控温 →" 
+                            Style="{StaticResource GreenBtn}" 
+                            Click="OnCreateAndNavigateClick"
+                            IsEnabled="{Binding IsValid}" 
+                            Width="140"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>
